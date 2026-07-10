@@ -14,7 +14,7 @@ curl -X POST http://localhost:8080/api/v1/products \
   -d '{
   "name": "Mechanical Keyboard",
   "description": "Wireless mechanical keyboard",
-  "price": -10.0,
+  "price": 120.50,
   "quantity": 10
 }'
 

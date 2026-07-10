@@ -1,6 +1,8 @@
 package app
 
 import (
+	"database/sql"
+	"errors"
 	"go-crud-assignment/internal/handlers"
 	"go-crud-assignment/internal/infrastructure"
 	"go-crud-assignment/internal/repositories"
@@ -9,6 +11,9 @@ import (
 	"log"
 	"os"
 
+	"github.com/golang-migrate/migrate/v4"
+	"github.com/golang-migrate/migrate/v4/database/postgres"
+	_ "github.com/golang-migrate/migrate/v4/source/file"
 	"github.com/joho/godotenv"
 )
 
@@ -24,6 +29,8 @@ func Run() {
 		log.Fatalf("startup failed: %v", err)
 	}
 	defer db.Close()
+
+	startMigration(db)
 
 	productRepository := repositories.NewProductRepository(db)
 	productService := services.NewProductService(productRepository)
@@ -44,5 +51,35 @@ func Run() {
 func loadEnv() {
 	if err := godotenv.Load(); err != nil {
 		log.Println("no .env file found, relying on system environment variables")
+	}
+}
+
+func startMigration(db *sql.DB) {
+
+	driver, err := postgres.WithInstance(db, &postgres.Config{})
+	if err != nil {
+		log.Fatalf("Could not create database driver: %v", err)
+	}
+
+	// "file://db/migrations" points to the local folder containing .sql files
+	m, err := migrate.NewWithDatabaseInstance(
+		"file://migrations",
+		"postgres",
+		driver,
+	)
+	if err != nil {
+		log.Fatalf("Could not initialize migrate instance: %v", err)
+	}
+
+	// Run 'Up' to apply all pending migrations
+	log.Println("Running database migrations...")
+	if err := m.Up(); err != nil {
+		if errors.Is(err, migrate.ErrNoChange) {
+			log.Println("Database schema is already up to date.")
+		} else {
+			log.Fatalf("Migration failed: %v", err)
+		}
+	} else {
+		log.Println("Migrations applied successfully!")
 	}
 }
