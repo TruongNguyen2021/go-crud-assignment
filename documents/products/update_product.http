@@ -1,0 +1,10 @@
+### Update Product
+PUT http://localhost:8080/api/v1/products/1
+Content-Type: application/json
+
+{
+  "name": "Updated Keyboard",
+  "description": "Updated product description",
+  "price": 135.00,
+  "quantity": 15
+}

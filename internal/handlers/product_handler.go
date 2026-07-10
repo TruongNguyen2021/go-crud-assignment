@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"database/sql"
 	"go-crud-assignment/internal/models"
 	"go-crud-assignment/internal/services"
 	"net/http"
@@ -36,7 +37,11 @@ func (h *ProductHandler) GetProductDetail(c *gin.Context) {
 
 	product, err := h.productService.GetProduct(c.Request.Context(), id)
 	if err != nil {
-		c.JSON(500, gin.H{"error": err.Error()})
+		if err == sql.ErrNoRows {
+			c.JSON(http.StatusNotFound, gin.H{"message": "product not found"})
+			return
+		}
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -47,7 +52,7 @@ func (h *ProductHandler) CreateProduct(c *gin.Context) {
 	var body models.UpsertProductBody
 
 	if err := c.ShouldBindJSON(&body); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		c.JSON(http.StatusBadRequest, gin.H{"error": formatValidationErrors(err)})
 		return
 	}
 
@@ -69,12 +74,16 @@ func (h *ProductHandler) UpdateProduct(c *gin.Context) {
 
 	var body models.UpsertProductBody
 	if err := c.ShouldBindJSON(&body); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		c.JSON(http.StatusBadRequest, gin.H{"error": formatValidationErrors(err)})
 		return
 	}
 
 	product, err := h.productService.UpdateProduct(c.Request.Context(), id, &body)
 	if err != nil {
+		if err == sql.ErrNoRows {
+			c.JSON(http.StatusNotFound, gin.H{"message": "product not found"})
+			return
+		}
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}

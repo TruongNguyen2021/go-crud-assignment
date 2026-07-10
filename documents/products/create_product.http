@@ -5,6 +5,6 @@ Content-Type: application/json
 {
   "name": "Mechanical Keyboard",
   "description": "Wireless mechanical keyboard",
-  "price": 120.50,
+  "price": -10.0,
   "quantity": 10
 }

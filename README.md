@@ -15,6 +15,9 @@ chmod +x go-crud-assignment
 ./go-crud-assignment
 ```
 
+3. Test the api
+See ./documents/products/curl_commands.sh
+
 ## Run migrations standalone
 ### Migrate up (apply all pending migrations)
 ```bash

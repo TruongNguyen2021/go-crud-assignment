@@ -58,8 +58,10 @@ func (r *ProductRepository) CreateProduct(ctx context.Context, p *models.Product
 
 func (r *ProductRepository) UpdateProduct(ctx context.Context, p *models.Product) error {
 	query := `UPDATE products SET name = $1, description = $2, price = $3, quantity = $4, updated_at = NOW() 
-              WHERE id = $5 RETURNING updated_at`
-	return r.db.QueryRowContext(ctx, query, p.Name, p.Description, p.Price, p.Quantity, p.ID).Scan(&p.UpdatedAt)
+              WHERE id = $5 RETURNING updated_at, created_at`
+	return r.db.QueryRowContext(ctx, query, p.Name, p.Description, p.Price, p.Quantity, p.ID).Scan(
+		&p.UpdatedAt, &p.CreatedAt,
+	)
 }
 
 func (r *ProductRepository) DeleteProductByID(ctx context.Context, id int) error {
