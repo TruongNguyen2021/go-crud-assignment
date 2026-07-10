@@ -1,21 +1,36 @@
 # README.md
 
+## Project Description
+Simple Product Management API
 
-## How to start the application
-1. Start Database (Postgres)
+## Tech stacks
+- Go
+- Docker
+- Postgres
+- golang-migrate
+- gin framework
+
+## Project Structure
+- ./internal/app
+- ./internal/db
+- ./internal/models
+- ./internal/routes
+- ./migrations
+
+## How To Run Database (Postgres)
 NOTE: The container will spin up an Postgres database and create a schema for the application
 ```bash
 docker-compose up -d
 ```
 
-2. Start Application (Go)
+## How To Run Application (Go)
 NOTE: the application will execute migrations automatically
 ```bash
 chmod +x go-crud-assignment
 ./go-crud-assignment
 ```
 
-3. Test the api
+## Test The API
 See ./documents/products/curl_commands.sh
 
 ## Run migrations standalone
